@@ -17,8 +17,11 @@ from backend.modules.tracker import Tracker
 from backend.modules.lane_manager import LaneManager
 
 points = []
-lanes = {}
-current_lane_id = 1
+# Preloaded lane based on user config
+lanes = {
+    "lane_1": [(311, 712), (572, 110), (644, 102), (647, 66), (720, 59), (796, 112), (1271, 536), (1273, 714), (310, 710)],
+}
+current_lane_id = 2
 
 def mouse_callback(event, x, y, flags, param):
     """Callback for registering user clicks onto the active frame."""
@@ -76,6 +79,10 @@ def main():
             
         tracked = lane_manager.assign(tracked)
         
+        # FILTER: If lanes are defined, only show and count vehicles inside them
+        if lanes:
+            tracked = [item for item in tracked if item.get("lane_id") is not None]
+            
         count = len(tracked)
 
         # Draw Object Overlays
