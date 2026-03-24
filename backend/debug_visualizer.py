@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from backend.modules.video_stream import VideoStream
 from backend.modules.detector import Detector
 from backend.modules.tracker import Tracker
+from backend.modules.lane_manager import LaneManager
 
 points = []
 lanes = {}
@@ -45,6 +46,7 @@ def main():
         
     detector = Detector()
     tracker = Tracker()
+    lane_manager = LaneManager()
 
     cv2.namedWindow("Gamana View", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Gamana View", 900, 600)
@@ -66,19 +68,33 @@ def main():
 
         detections = detector.detect(frame)
         tracked = tracker.update(detections)
+        
+        # Sync interactive GUI lanes to the Mathematical LaneManager in real-time
+        lane_manager.lanes.clear()
+        for l_id, pts in lanes.items():
+            lane_manager.add_lane(l_id, pts)
+            
+        tracked = lane_manager.assign(tracked)
+        
         count = len(tracked)
 
         # Draw Object Overlays
         for item in tracked:
             bbox = item["bbox"]
             obj_id = item["id"]
+            lane_tag = item.get("lane_id")
+            
             x1, y1, x2, y2 = map(int, bbox)
             
             # Green tracking box and black backing
             cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
             cv2.rectangle(frame, (x1, y1 - 20), (x1 + 60, y1), (0, 0, 0), -1)
+            
+            display_text = f"ID:{obj_id}" + (f" [{lane_tag}]" if lane_tag else "")
+            
+            # White ID text
             cv2.putText(
-                frame, f"ID:{obj_id}", (x1 + 5, y1 - 5),
+                frame, display_text, (x1 + 5, y1 - 5),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1
             )
 
