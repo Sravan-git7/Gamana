@@ -12,3 +12,13 @@ def normalize_vector(vx: float, vy: float, width: int, height: int) -> float:
     if width <= 0 or height <= 0:
         return 0.0
     return math.sqrt((vx / float(width))**2 + (vy / float(height))**2)
+
+def sigmoid_normalize(value: float, midpoint: float = 0.0, k: float = 1.0) -> float:
+    """
+    Standard logistic sigmoid functional mapping of dynamic values to a rigid (0, 1) scale.
+    Provides mathematical bounding without naive hard-stopping.
+    """
+    try:
+        return 1.0 / (1.0 + math.exp(-k * (value - midpoint)))
+    except OverflowError:
+        return 0.0 if value < midpoint else 1.0
