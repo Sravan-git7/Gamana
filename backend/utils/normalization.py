@@ -22,3 +22,9 @@ def sigmoid_normalize(value: float, midpoint: float = 0.0, k: float = 1.0) -> fl
         return 1.0 / (1.0 + math.exp(-k * (value - midpoint)))
     except OverflowError:
         return 0.0 if value < midpoint else 1.0
+
+def safe_divide(numerator: float, denominator: float, default: float = 0.0) -> float:
+    """
+    Safely perform division avoiding zero division errors.
+    """
+    return numerator / denominator if denominator != 0 else default

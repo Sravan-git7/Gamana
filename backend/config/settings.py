@@ -64,6 +64,20 @@ class Settings:
     pressure_weights: Dict[str, float] = field(default_factory=lambda: {"queue": 1.0, "wait_time": 0.5})
     """Weights for the traffic pressure calculation."""
     
+    alpha: float = 0.3
+    """Weight for vehicle density in pressure calculation."""
+    beta: float = 0.4
+    """Weight for queue length in pressure calculation."""
+    gamma: float = 0.3
+    """Weight for multi-factor disturbances in pressure calculation."""
+    disturbance_weights: Dict[str, float] = field(default_factory=lambda: {
+        "phantom_braking": 0.3,
+        "queue_build_up": 0.3,
+        "stop_go": 0.2,
+        "imbalance": 0.2
+    })
+    """Relative weights of specific disturbances."""
+    
     # H. System Settings
     warmup_frames: int = 10
     """Number of frames to skip before beginning metric calculations."""
